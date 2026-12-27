@@ -1,0 +1,16 @@
+const a=require("node:assert/strict"),P=require("./papertrail");
+const p=P.cleanRecord({title:" Example ",authors:"A",year:"2025",tags:"lab, lab, learning",url:"https://doi.org/10.0000/example",status:"Read",finding:"A finding",notes:"Notes"});
+a.equal(p.title,"Example");
+a.equal(p.tags,"lab, learning");
+a.equal(p.status,"Read");
+a.throws(()=>P.cleanRecord({title:""}));
+a.throws(()=>P.cleanRecord({title:"x",year:"24"}));
+a.throws(()=>P.cleanRecord({title:"x",url:"javascript:alert(1)"}));
+a.throws(()=>P.cleanRecord({title:"x",status:"Unknown"}));
+a.equal(P.search([p],"LEARN","Read").length,1);
+a.equal(P.search([p],"","Reading").length,0);
+a.equal(P.importRecords('[{"title":"A"}]')[0].status,"To read");
+a.throws(()=>P.importRecords('{"title":"A"}'));
+a.ok(P.csv([P.cleanRecord({title:'=HYPERLINK("x")'})]).includes('"\'=HYPERLINK(""x"")"'));
+a.ok(P.csv([P.cleanRecord({title:"a, b",notes:"line\nnext"})]).includes('"a, b"'));
+console.log("13 PaperTrail assertions passed.");
